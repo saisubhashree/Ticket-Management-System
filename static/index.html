@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bookmark'd Box Office — book seats for KALEIDO live in concert. Real-time seat map, FIFO waiting list, ticket restore stack, door check-in and live box-office analytics.">
+  <meta name="application-name" content="Bookmark'd">
+  <meta name="theme-color" content="#f6f7f9">
+  <meta name="color-scheme" content="light">
+  <meta property="og:title" content="Bookmark'd · KALEIDO — Live in Concert">
+  <meta property="og:description" content="Pick your seat, get an instant e-ticket, and watch the box office live: FIFO waitlist, ticket restore stack, door check-in and analytics.">
+  <meta property="og:type" content="website">
+  <title>Bookmark'd · KALEIDO — Live in Concert</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="preload" href="/static/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to main content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#/book" aria-label="Bookmark'd Box Office home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v18l-6-4-6 4V3Z"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Bookmark'd</span>
+        <span class="brand-sub">Box Office</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
+      <a class="nav-link" href="#/book" data-route="book">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-6Z"/><path d="M14.5 5v3M14.5 11v2M14.5 16v3"/></svg>
+        <span class="nav-label-full">Book Tickets</span><span class="nav-label-short">Book</span>
+      </a>
+      <a class="nav-link" href="#/tickets" data-route="tickets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <span class="nav-label-full">My Tickets</span><span class="nav-label-short">Tickets</span>
+      </a>
+      <a class="nav-link" href="#/waitlist" data-route="waitlist">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-label-full">Waitlist</span><span class="nav-label-short">Waitlist</span>
+        <span class="nav-badge" id="nav-waitlist" title="Passengers waiting">0</span>
+      </a>
+      <a class="nav-link" href="#/restore" data-route="restore">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+        <span class="nav-label-full">Restore</span><span class="nav-label-short">Restore</span>
+        <span class="nav-badge" id="nav-stack" title="Cancelled tickets on the restore stack">0</span>
+      </a>
+      <a class="nav-link" href="#/activity" data-route="activity">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 5 14 2.5-7H21"/></svg>
+        <span class="nav-label-full">Activity</span><span class="nav-label-short">Activity</span>
+      </a>
+      <a class="nav-link" href="#/dashboard" data-route="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        <span class="nav-label-full">Dashboard</span><span class="nav-label-short">Dashboard</span>
+      </a>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="live-pill" id="live-pill" title="Real-time updates across open tabs">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="live-text">Connecting…</span>
+      </span>
+    </div>
+  </header>
+
+  <main id="app" class="app-shell" tabindex="-1">
+    <div class="boot-loading">
+      <span class="spinner-lg" aria-hidden="true"></span>
+      <p>Opening the box office…</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Bookmark'd Box Office</span>
+    <span class="footer-sep">·</span>
+    <span>20 seats</span>
+    <span class="footer-sep">·</span>
+    <span>FIFO waitlist</span>
+    <span class="footer-sep">·</span>
+    <span>LIFO restore stack</span>
+    <span class="footer-sep">·</span>
+    <span>Python + SQLite, zero dependencies</span>
+  </footer>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript">Bookmark'd needs JavaScript enabled to run the interactive seat map and box office.</div>
+  </noscript>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
