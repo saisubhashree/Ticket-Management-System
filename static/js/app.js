@@ -205,6 +205,18 @@
   async function api(path, options = {}) {
     const { method = 'GET', body } = options;
     const headers = { 'X-Client-Id': state.clientId };
+    if (window.BookmarkdLocal && typeof window.BookmarkdLocal.request === 'function') {
+      try {
+        return await window.BookmarkdLocal.request(path, { method, body, headers });
+      } catch (err) {
+        throw new ApiError(
+          (err && err.code) || 'API_ERROR',
+          (err && err.message) || 'Request failed.',
+          (err && err.status) || 0,
+          (err && err.details) || {},
+        );
+      }
+    }
     let payload;
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';
@@ -509,6 +521,18 @@
   }
 
   function initLiveStream() {
+    if (window.BookmarkdLocal && typeof window.BookmarkdLocal.subscribe === 'function') {
+      setLive(true);
+      window.BookmarkdLocal.subscribe((payload) => {
+        if (!payload) return;
+        const revision = Number(payload.revision);
+        if (Number.isFinite(revision)) state.live.revision = revision;
+        if (payload.client_id && payload.client_id === state.clientId) return;
+        if (payload.message) toast(payload.message, 'info', { title: 'Live update' });
+        scheduleRefresh();
+      });
+      return;
+    }
     if (typeof window.EventSource === 'undefined') {
       setLive(false);
       const text = $('#live-text');
@@ -2528,6 +2552,31 @@
     if (retry) retry.addEventListener('click', () => window.location.reload());
   }
 
+  function bindLocalDownloads() {
+    if (!window.BookmarkdLocal || typeof window.BookmarkdLocal.download !== 'function') return;
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="/api/"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!/^\/api\/tickets\/\d+\/calendar\.ics$/.test(href) && !/^\/api\/export\/(tickets|history)\.csv$/.test(href)) return;
+      event.preventDefault();
+      try {
+        const file = window.BookmarkdLocal.download(href);
+        const blob = new Blob([file.text], { type: file.type });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = file.filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (err) {
+        toast((err && err.message) || 'Download failed.', 'error');
+      }
+    }, true);
+  }
+
   function bindGlobalEvents() {
     if (state.bound) return;
     state.bound = true;
@@ -2544,6 +2593,7 @@
 
   async function boot() {
     bindGlobalEvents();
+    bindLocalDownloads();
     startCountdown();
     try {
       state.event = await api('/api/event');

@@ -2,19 +2,29 @@
 
 **From a 20-seat C console program to a live, persistent web box office.**
 
+### ▶ [Open the live app →](https://saisubhashree.github.io/Ticket-Management-System/)
+
 Bookmark'd keeps the soul of the original project — 20 seats, a FIFO waiting list of 15, a LIFO stack of cancelled tickets, a 500-entry history, and ticket IDs starting at `#1001` — and turns it into a real ticket booking web app.
 
 It has an interactive seat map, tiered pricing and promo codes, printable e-tickets with a barcode and calendar invite, real-time multi-tab sync, a door check-in desk, box-office analytics and CSV exports — all on a SQLite database with **zero third-party dependencies** (Python standard library + vanilla JS/CSS).
 
 ![Bookmark'd booking page](docs/screenshots/book.png)
 
+## Live demo (GitHub Pages)
+
+**Live URL:** https://saisubhashree.github.io/Ticket-Management-System/
+
+The GitHub Pages deployment runs the complete interface entirely in the browser. `static/js/local-backend.js` implements the same REST contract as `app.py`, stores data in each visitor's `localStorage`, seeds a realistic demo show on first visit and syncs open tabs over `BroadcastChannel`. Calendar invites and CSV exports are generated in the browser too. Because this static demo keeps data per browser, use **Dashboard → Reset box office** to clear it.
+
+For a shared, multi-user box office, run the Python server below — the same frontend automatically talks to its REST + SSE API instead. To rebuild the Pages bundle after changing anything in `static/`, run `make pages` and commit the updated `docs/` folder.
+
 ## Quick start
 
 **Requirements:** Python 3.10 or newer (tested on 3.14). Nothing to install — no pip, npm or build step. The UI uses self-hosted Inter and JetBrains Mono fonts, licensed under the SIL Open Font License (license files live in `static/fonts/`).
 
 ```bash
-git clone <your-repo-url>
-cd ticketmanagement
+git clone https://github.com/saisubhashree/Ticket-Management-System.git
+cd Ticket-Management-System
 python3 app.py
 ```
 
@@ -28,6 +38,7 @@ Open **http://127.0.0.1:8000**. Press `Ctrl+C` to stop.
 | `python3 scripts/seed_demo.py --reset` | Fill a running box office with a realistic demo night |
 | `make test` | Run the 49 unit + HTTP integration tests |
 | `make stress` | Run the concurrent stress + load test and regenerate `STRESS_TEST_REPORT.md` |
+| `make pages` | Rebuild the GitHub Pages live demo from `static/` into `docs/` |
 | `make legacy` | Rebuild the original C console program (`ticket_system`) |
 
 > Want to see it populated right away? Start the server, then in another terminal run `python3 scripts/seed_demo.py --reset` and refresh the page.
@@ -143,16 +154,19 @@ The engine serialises mutations with a re-entrant lock around SQLite transaction
 │   ├── index.html          # App shell
 │   ├── css/styles.css      # Design system
 │   ├── js/app.js           # SPA logic (routing, seat map, modals, live updates)
+│   ├── js/local-backend.js # Browser-side backend used by the GitHub Pages demo
 │   ├── fonts/              # Self-hosted Inter, JetBrains Mono
 │   └── favicon.svg
-├── scripts/seed_demo.py    # Optional demo-data seeder over the HTTP API
+├── scripts/
+│   ├── seed_demo.py        # Optional demo-data seeder over the HTTP API
+│   └── build_pages.py      # Builds the static GitHub Pages demo into docs/
 ├── tests/
 │   ├── test_engine.py      # 28 domain/unit/concurrency tests
 │   ├── test_api.py         # 21 HTTP integration tests
 │   └── stress_test.py      # Concurrent stress + load harness → report
-├── docs/screenshots/       # README screenshots
+├── docs/                   # GitHub Pages site (index.html + static/) and README screenshots
 ├── STRESS_TEST_REPORT.md   # Latest generated stress-test report
-├── Makefile                # run / test / stress / demo / legacy shortcuts
+├── Makefile                # run / test / stress / demo / pages / legacy shortcuts
 ├── ticketsystem.c          # Original C console program (reference)
 ├── ticket_system           # Compiled original C binary
 └── README.md

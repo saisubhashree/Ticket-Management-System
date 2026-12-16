@@ -1,4 +1,4 @@
-.PHONY: run test stress demo legacy
+.PHONY: run test stress demo legacy pages
 
 run:
 	python3 app.py
@@ -14,3 +14,6 @@ demo:
 
 legacy:
 	gcc -std=c11 -Wall -Wextra ticketsystem.c -o ticket_system
+
+pages:
+	python3 scripts/build_pages.py
